@@ -1,0 +1,6 @@
+{
+  "name": "count-the-shoe",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test --test-concurrency=8 \"test/*.test.js\"" }
+}
