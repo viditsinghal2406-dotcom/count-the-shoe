@@ -13,9 +13,8 @@ for (const h17 of [false, true]) {
     }
   });
 }
-test('peek conditioning: with an ace up the dealer cannot be sitting on 21 via a ten', () => {
-  // P(final 21 | ace up, no BJ) < P(final 21 | ten up, no BJ-by-ace) is false in general; check the simple fact:
-  // without the peek, A-up would give P(21) >= 4/13. With it, those hands are removed.
+test('peek conditioning: an ace-up dealer who passed the peek finishes on 21 less than 20% of the time', () => {
+  // Without the peek, a ten underneath (probability 4/13, about 31%) would already be 21. The peek removes those hands.
   const d = dealerDistribution(1, false);
   assert.ok(d[4] < 0.2);
 });
@@ -51,7 +50,7 @@ test('no DAS shifts the marginal splits: 4,4 vs 5 and 6,6 vs 2 stop being splits
   assert.notEqual(best(nd, 'pair', 4, 5), 'P');
   assert.notEqual(best(nd, 'pair', 6, 2), 'P');
 });
-test('surrender rule: 16 vs 10 and 15 vs 10 surrender, 16 vs 9 surrender with H17 off? (only the sure ones)', () => {
+test('late surrender: 16 and 15 vs 10 surrender, 8 vs 10 still hits', () => {
   const sur = deriveStrategy(makeRules({ surrender: true }));
   assert.equal(best(sur, 'hard', 16, 10), 'R');
   assert.equal(best(sur, 'hard', 15, 10), 'R');

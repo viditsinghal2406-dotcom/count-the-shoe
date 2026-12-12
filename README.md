@@ -15,11 +15,11 @@ npm test                       # about two minutes, most of it simulated hands
 python -m http.server 8000     # then open http://localhost:8000
 ```
 
-Node 20 or newer. No dependencies. ES modules, so open it through a server, not as a file.
+Node 22 or newer. No dependencies. ES modules, so open it through a server, not as a file.
 
 ## The math
 
-**Basic strategy is computed.** For each dealer upcard I get the exact distribution of the dealer's final total (17 to 21 or bust), conditional on the dealer not having blackjack because the dealer peeks. Then for every hard total, soft total and pair I compute the expected value of stand, hit (playing optimally afterwards), double, split (each split hand played optimally, aces get one card) and late surrender, and take the largest. Cards are treated as independent draws, an infinite deck. A real 6-deck shoe moves a few borderline cells. Two soft doubles that printed charts show (A,2 against 5 and A,4 against 4) come out as hits here, by 0.7 and 0.09 cents per dollar, and the test suite asserts that they are near-ties and nothing bigger. The house-edge test then plays this derived table against a real shoe, so any damage from the infinite-deck shortcut would show up in the measured edge.
+**Basic strategy is computed.** For each dealer upcard I get the exact distribution of the dealer's final total (17 to 21 or bust), conditional on the dealer not having blackjack because the dealer peeks. Then for every hard total, soft total and pair I compute the expected value of stand, hit (playing optimally afterwards), double, split (each split hand played optimally, aces get one card) and late surrender, and take the largest. Cards are treated as independent draws, an infinite deck. A real 6-deck shoe moves a few borderline cells. Against Wizard of Odds' [4 to 8 deck chart](https://wizardofodds.com/games/blackjack/strategy/4-decks/) (S17, DAS, surrender; I compared the soft 13 to 16 rows against dealer 4 to 6 from its text version, and eyeballed the rest of my chart against the standard layout, not cell by cell), the two cells I found that differ are A,2 against 5 and A,4 against 4, which that chart doubles and mine hits, by 0.7 and 0.09 cents per dollar. The test suite asserts they are near-ties and nothing bigger. The house-edge test then plays this derived table against a real shoe, so any damage from the infinite-deck shortcut would show up in the measured edge.
 
 **The engine is a real shoe.** Typed-array shoe, Fisher-Yates shuffle, a cut card at a chosen penetration, round state machine shared by the playable table and the simulator. Dealer peeks on an ace or ten, late surrender comes after the peek, no insurance, up to four hands, split aces take one card each and are not resplit unless you switch that on, 21 after a split pays 1:1. House edge is total net divided by total initial bets. Hands in one shoe are correlated, so the standard error treats each shoe as one observation (a ratio estimator) and not each hand.
 
@@ -31,7 +31,7 @@ Node 20 or newer. No dependencies. ES modules, so open it through a server, not 
 
 ## Numbers I checked against
 
-Reference: Michael Shackleford, Wizard of Odds, [Blackjack Appendix 4, "Variance in Blackjack"](https://wizardofodds.com/games/blackjack/appendix/4/), summary table. Basic strategy, cut-card game, about ten billion hands per row. I read the figures from the raw page HTML, not a summary. The page does not say whether the dealer peeks or how often you may resplit. I assume peek and four hands, and the tests allow 0.02 percentage points of slack on top of four standard errors for that.
+Reference: Michael Shackleford, Wizard of Odds, [Blackjack Appendix 4, "Variance in Blackjack"](https://wizardofodds.com/games/blackjack/appendix/4/), summary table. Basic strategy, cut-card game, about ten billion hands per row. I read the figures from the raw page HTML, not a summary. The page does not say whether the dealer peeks or how often you may resplit. I assume peek and four hands, and the tests allow 0.02 percentage points of slack on top of four standard errors for that. I fixed that slack in the test harness before running the acceptance tests, and widening it later would have been a way to cheat, so it stays.
 
 | Rules (6 decks) | Wizard of Odds | This engine, pinned-seed test (40M hands, +/- 1 SE) | This engine, six extra seeds (240M hands, +/- 1 SE) |
 |---|---|---|---|

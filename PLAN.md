@@ -15,11 +15,12 @@ Static site, vanilla JS (ES modules), no framework, no build step. SVG for cards
 Infinite-deck recursion, exact. For each dealer upcard: the dealer's final-total distribution (17..21, bust) conditional on no blackjack when the peek happened. Then, for every hard total, soft total and pair, the EV of stand, hit (playing optimally afterwards), double, surrender and split (each split hand played optimally, DAS respected, no further resplits in the EV, split aces one card). Best EV wins; the gap to second best is kept, because that is the heatmap's shading and the RL stretch's target. Finite decks change a handful of marginal cells; the house-edge test runs the derived table against a real 6- or 8-deck shoe, so any damage from that shows up.
 
 ## Reference figures
+(Also checked: Wizard of Odds 4-8 deck S17 chart, text version, for soft doubles.)
 1. House edge: Wizard of Odds, Blackjack Appendix 4 ("Variance in Blackjack"), Summary Table (checked in the raw HTML, not just a summary). Shackleford's simulation of about ten billion hands per table, basic strategy, cut-card game:
    - 6 decks, S17, no DAS, no surrender, no resplit aces: EV -0.00573 (edge 0.573%), variance 1.295. Primary case.
    - 6 decks, H17, same otherwise: -0.00787 (0.787%), variance 1.308. Checks the H17 toggle.
    - 6 decks, H17, DAS: -0.00628 (0.628%), variance 1.346. Checks the DAS toggle.
-   The page does not say whether the dealer peeks or how many times you can resplit. I assume peek, resplit to 4 hands, double on any two cards. If that is wrong it is a source of systematic error, so the test allows a small fixed slack on top of 4 standard errors, and the slack is stated in the test.
+   The page does not say whether the dealer peeks or how many times you can resplit. I assume peek, resplit to 4 hands, double on any two cards. If that is wrong it is a source of systematic error, so the test allows a fixed slack of 0.02 percentage points on top of 4 standard errors, stated in the test and fixed before the acceptance runs.
 2. Hi-Lo slope: BlackjackInfo Blackjack School lesson 8: "the player's advantage increases by about .5%" per true count. Rule of thumb, no index plays. I test for a slope inside 0.35%..0.65% per true count, flat bet, and that sign-flipped and random tags land outside it.
 
 ## Tests that must be able to fail

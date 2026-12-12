@@ -43,7 +43,7 @@ function measureEdge() {
     if (seq !== measureEdge.n) return;
     const e = d.summary.edge;
     $('edgeNum').textContent = (e > 0 ? 'House ' : 'Player ') + pct(Math.abs(e));
-    $('edgeSE').textContent = `+/- ${pct(d.summary.se * 2)} (2 SE)`;
+    $('edgeSE').textContent = `+/- ${pct(d.summary.se * 2)} (two standard errors)`;
     $('edgeBar').style.width = Math.min(100, Math.max(2, (e / 0.025) * 100)) + '%';
   }, 350);
 }
@@ -77,7 +77,7 @@ $('ev-run').addEventListener('click', async () => {
   $('ev-prog').textContent = '';
   renderEV($('evChart'), d);
   const { slope, se, intercept } = d.slope;
-  $('evCaption').textContent = `${hands.toLocaleString()} hands. Slope ${pct(slope, 2)} per true count (+/- ${pct(se * 2, 2)}, 2 SE), crossing zero near true count ${(-intercept / slope >= 0 ? '+' : '') + (-intercept / slope).toFixed(1)}. Gold line: fitted. Dashed: the half-a-percent rule of thumb. Whiskers: 2 standard errors.`;
+  $('evCaption').textContent = `${hands.toLocaleString()} hands. Slope ${pct(slope, 2)} per true count (+/- ${pct(se * 2, 2)}, two standard errors), crossing zero near true count ${(-intercept / slope >= 0 ? '+' : '') + (-intercept / slope).toFixed(1)}. Gold line: fitted. Dashed: the half-a-percent rule of thumb. Whiskers: two standard errors, the range that would catch the true average about 19 times in 20.`;
 });
 
 // ---- bankroll fan ----

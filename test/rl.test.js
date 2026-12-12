@@ -25,7 +25,7 @@ export function compare(learner, strategy, minGap) {
 const rules = makeRules({ h17: false });
 const strategy = deriveStrategy(rules);
 
-test('RL: Monte Carlo control rediscovers basic strategy on every clear-cut cell', () => {
+test('RL: Monte Carlo control agrees with the derived chart on at least 97% of cells with a 4-cent gap', () => {
   const learner = makeLearner({ h17: false, seed: 5 });
   learner.train(30_000_000, 0.3, 0.02, 30_000_000);
   const { total, agree } = compare(learner, strategy, 0.04);

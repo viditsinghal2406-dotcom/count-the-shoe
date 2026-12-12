@@ -6,7 +6,7 @@ import { cardValue } from '../src/rules.js';
 import { cardSVG, chipSVG, chipStack, SUITS, rankLabel } from './cards.js';
 
 const $ = (id) => document.getElementById(id);
-const money = (n) => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n * 100) / 100).toLocaleString();
+const money = (n) => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 const ACTION_NAME = { H: 'hit', S: 'stand', D: 'double', P: 'split', R: 'surrender' };
 const START_BANK = 1000;
 

@@ -36,7 +36,7 @@
 
 <section id="rules" class="band">
   <h2>The rules I'm dealing</h2>
-  <p>Casinos pick the rules, and the rules are most of the story. Change one and watch the house edge move. The figure is measured by playing a few million hands of perfect basic strategy against these exact rules, so it wobbles a little in the second decimal place.</p>
+  <p>Casinos pick the rules, and the rules are most of the story. Change one and watch the house edge move. The <b>house edge</b> is the share of each bet the casino keeps on average, in the long run. The figure is measured by playing a few million hands of perfect basic strategy against these exact rules, so it wobbles a little in the second decimal place. The "+/-" is two <b>standard errors</b>: a range that would catch the true figure about 19 times in 20.</p>
   <form id="rulesForm" class="rules" onsubmit="return false">
     <label>Decks <select id="r-decks"><option>1</option><option>2</option><option>4</option><option selected>6</option><option>8</option></select></label>
     <label>Dealer on soft 17 <select id="r-h17"><option value="0" selected>Stands (S17)</option><option value="1">Hits (H17)</option></select></label>
@@ -59,7 +59,7 @@
     <div class="rail">
       <div class="seat-info"><span class="lab">Bankroll</span><span class="val" id="t-bank">$1,000</span></div>
       <div class="seat-info"><span class="lab">Shoe</span><span class="val"><span id="t-left">312</span> cards</span></div>
-      <div class="seat-info countbox"><span class="lab">Running / true count</span><span class="val" id="t-count">hidden</span></div>
+      <div class="seat-info countbox"><span class="lab">Hi-Lo running / true count (see Trainer)</span><span class="val" id="t-count">hidden</span></div>
     </div>
     <div class="felt">
       <div class="dealer-zone"><div class="zone-label">Dealer <span id="t-dtotal"></span></div><div class="hand" id="t-dealer"></div></div>
