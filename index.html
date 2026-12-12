@@ -37,7 +37,7 @@
 <section id="rules" class="band">
   <h2>The rules I'm dealing</h2>
   <p>Casinos pick the rules, and the rules are most of the story. Change one and watch the house edge move. The <b>house edge</b> is the share of each bet the casino keeps on average, in the long run. The figure comes from playing 3 million hands of <b>basic strategy</b> (the best play for your hand against the dealer's card, with no counting) under these exact rules. The strategy is worked out for an infinite deck. The random seed is fixed, so you get the same number every visit, but it is only good to about 0.13 percentage points either way. That "+/-" is two <b>standard errors</b>: a range that would catch the true figure about 19 times in 20.</p>
-  <p class="small"><b>Late surrender</b> means giving up your first two cards for half your bet back, after the dealer has checked for blackjack. The <b>cut card</b> marks where the dealer stops and reshuffles. How much of the shoe gets dealt before it is the <b>penetration</b>.</p>
+  <p class="small"><b>Soft 17</b> is a 17 that counts an ace as 11 (ace plus 6), so it cannot bust on the next card. <b>Late surrender</b> means giving up your first two cards for half your bet back, after the dealer has checked for blackjack. The <b>cut card</b> marks where the dealer stops and reshuffles. How much of the shoe gets dealt before it is the <b>penetration</b>.</p>
   <form id="rulesForm" class="rules" onsubmit="return false">
     <label>Decks <select id="r-decks"><option>1</option><option>2</option><option>4</option><option selected>6</option><option>8</option></select></label>
     <label>Dealer on soft 17 <select id="r-h17"><option value="0" selected>Stands (S17)</option><option value="1">Hits (H17)</option></select></label>
@@ -60,8 +60,9 @@
     <div class="rail">
       <div class="seat-info"><span class="lab">Bankroll</span><span class="val" id="t-bank">$1,000</span></div>
       <div class="seat-info"><span class="lab">Shoe</span><span class="val"><span id="t-left">312</span> cards</span></div>
-      <div class="seat-info countbox"><span class="lab">Hi-Lo running / true count (see Trainer)</span><span class="val" id="t-count">hidden</span></div>
+      <div class="seat-info countbox"><span class="lab">Hi-Lo running / true count</span><span class="val" id="t-count">hidden</span></div>
     </div>
+    <p class="small railnote">Running count: +1 for each 2 to 6 seen, -1 for each ten or ace. True count: that, divided by the decks left.</p>
     <div class="felt">
       <div class="dealer-zone"><div class="zone-label">Dealer <span id="t-dtotal"></span></div><div class="hand" id="t-dealer"></div></div>
       <div class="msg" id="t-msg" role="status" aria-live="polite">Pick a bet and deal.</div>
@@ -175,6 +176,7 @@
   <p>The dealer is checked against Michael Shackleford's simulation tables, not against my own opinion of myself. The live numbers, and what the tests assert, are in the repository.</p>
   <ul class="sources">
     <li>House edge: Wizard of Odds, <a href="https://wizardofodds.com/games/blackjack/appendix/4/">Blackjack Appendix 4</a>, summary table. Six decks, basic strategy, cut card. Stand on soft 17 with no double after split: 0.573%.</li>
+    <li>Strategy values: Wizard of Odds, <a href="https://wizardofodds.com/games/blackjack/appendix/5/">Appendix 5, expected returns with infinite decks</a>. All 240 hard and soft cells match to the four decimals printed.</li>
     <li>Half a percent per true count: <a href="https://www.blackjackinfo.com/blackjack-school/lesson-08-money-management-part-2/">BlackjackInfo Blackjack School, lesson 8</a>. A rule of thumb, not a law.</li>
     <li>Code, tests and the full write-up: <a href="https://github.com/viditsinghal2406-dotcom/count-the-shoe">github.com/viditsinghal2406-dotcom/count-the-shoe</a>.</li>
   </ul>

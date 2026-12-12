@@ -83,6 +83,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, .cell:focus-vis
 .seat-info { display: flex; flex-direction: column; }
 .seat-info .val { font-family: var(--mono); font-size: 1.15rem; }
 .felt { min-height: 340px; display: flex; flex-direction: column; justify-content: space-between; padding: .6rem 0; }
+.railnote { margin: .4rem 0 0; }
 .zone-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .14em; opacity: .75; margin-bottom: .3rem; font-family: var(--mono); }
 .hand { display: flex; min-height: 130px; padding-left: 0; }
 .hand .card.old { animation: none; }
