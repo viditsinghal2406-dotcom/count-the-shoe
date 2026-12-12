@@ -4,6 +4,8 @@ import { makeRng } from '../src/rng.js';
 import { makeShoe, HI_LO } from '../src/shoe.js';
 import { makeRules } from '../src/rules.js';
 import { startRound, legalActions, act } from '../src/round.js';
+import { simulateHands } from '../src/sim.js';
+import { deriveStrategy } from '../src/strategy.js';
 
 // Deal order: player, dealer up, player, dealer hole, then draws in order. Ranks: 1 = ace, 11-13 = J Q K.
 function round(stack, overrides = {}, bet = 1) {
@@ -117,4 +119,38 @@ test('shoe: shuffle keeps the multiset and the cut card triggers a reshuffle', (
   assert.equal(shoe.needsShuffle(), false);
   for (let i = 0; i < 234; i++) shoe.draw();
   assert.equal(shoe.needsShuffle(), true);
+});
+
+test('a split hand waits for its second card until its turn', () => {
+  const r = round([8, 6, 8, 10, 3, 5]);
+  act(r, 'P');
+  assert.deepEqual(r.hands.map((h) => h.cards.length), [2, 1]);
+  act(r, 'S');
+  assert.equal(r.hands[1].cards.length, 2);
+  assert.equal(r.hands[1].cards[1], 5);
+});
+test('no-peek game: a late dealer blackjack takes the doubled stake; the peek game never lets you double', () => {
+  const stack = [5, 1, 6, 13]; // player 11, dealer ace up with a king underneath
+  const peek = round(stack);
+  assert.ok(peek.over);
+  assert.equal(peek.net, -1);
+  const r = round(stack, { peek: false });
+  assert.equal(r.over, false);
+  act(r, 'D');
+  assert.equal(r.net, -2);
+});
+test('shoe: one deck at 90% still keeps 20 cards behind the cut card', () => {
+  const shoe = makeShoe({ decks: 1, penetration: 0.9, rng: makeRng(3) });
+  for (let i = 0; i < 31; i++) shoe.draw();
+  assert.equal(shoe.needsShuffle(), false);
+  shoe.draw();
+  assert.equal(shoe.needsShuffle(), true);
+  assert.equal(shoe.size - shoe.pos, 20);
+});
+test('one and two decks at 90% never run dry in the middle of a round', () => {
+  for (const decks of [1, 2]) {
+    const rules = makeRules({ decks, penetration: 0.9, resplitAces: true });
+    const res = simulateHands({ rules, strategy: deriveStrategy(rules), hands: 1_000_000, seed: 6 });
+    assert.equal(res.emergencies, 0);
+  }
 });

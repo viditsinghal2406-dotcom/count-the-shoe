@@ -25,18 +25,18 @@ export function startRound(shoe, rules, bet) {
   addCard(player, shoe.draw());
   addCard(dealer, shoe.draw());
   const up = cardValue(dealer.cards[0]);
-  if (up === 1 || up === 10) {
-    r.peeked = true;
-    r.dealerBlackjack = isNatural(dealer);
-  }
+  const dealerNatural = isNatural(dealer);
+  r.peeked = rules.peek && (up === 1 || up === 10);
   r.playerBlackjack = isNatural(player);
-  if (r.dealerBlackjack) {
-    // Peek: only the original bet is at risk.
-    r.net = r.playerBlackjack ? 0 : -bet;
+  if (r.playerBlackjack) {
+    r.dealerBlackjack = dealerNatural;
+    r.net = dealerNatural ? 0 : bet * rules.blackjackPays;
     player.result = r.net;
     finish(r);
-  } else if (r.playerBlackjack) {
-    r.net = bet * rules.blackjackPays;
+  } else if (r.peeked && dealerNatural) {
+    // Peek: only the original bet is at risk.
+    r.dealerBlackjack = true;
+    r.net = -bet;
     player.result = r.net;
     finish(r);
   }
@@ -61,9 +61,24 @@ export function legalActions(r) {
   return a;
 }
 
+// A split hand gets its second card when its turn comes, as at a real table.
+function dealSecondCard(r, h) {
+  h.needsCard = false;
+  addCard(h, r.shoe.draw());
+  if (h.splitAces) {
+    h.aceLock = true;
+    const pairAgain = h.cards[1] === 1 && r.rules.resplitAces && r.hands.length < r.rules.maxHands;
+    if (!pairAgain) h.done = true;
+  } else if (handTotal(h) === 21) h.done = true;
+}
+
 function nextHand(r) {
-  while (r.active < r.hands.length && r.hands[r.active].done) r.active++;
-  if (r.active >= r.hands.length) dealerAndSettle(r);
+  for (; r.active < r.hands.length; r.active++) {
+    const h = r.hands[r.active];
+    if (h.needsCard) dealSecondCard(r, h);
+    if (!h.done) return;
+  }
+  dealerAndSettle(r);
 }
 
 function dealerAndSettle(r) {
@@ -78,8 +93,11 @@ function dealerAndSettle(r) {
   }
   const dt = handTotal(dealer);
   let net = 0;
+  // only reachable without a peek: a dealer blackjack found now takes everything, doubles and splits included
+  r.dealerBlackjack = isNatural(dealer);
   for (const h of r.hands) {
-    if (h.surrendered) h.result = -0.5 * h.bet;
+    if (r.dealerBlackjack) h.result = -h.bet;
+    else if (h.surrendered) h.result = -0.5 * h.bet;
     else if (h.total > 21) h.result = -h.bet;
     else {
       const pt = handTotal(h);
@@ -119,14 +137,9 @@ export function act(r, action) {
     h.fromSplit = true;
     addCard(second, rank);
     r.hands.splice(r.active + 1, 0, second);
-    for (const x of [h, second]) {
-      addCard(x, shoe.draw());
-      if (aces) {
-        x.aceLock = true;
-        const pairAgain = x.cards[1] === 1 && r.rules.resplitAces && r.hands.length < r.rules.maxHands;
-        if (!pairAgain) x.done = true;
-      } else if (handTotal(x) === 21) x.done = true;
-    }
+    h.splitAces = second.splitAces = aces;
+    second.needsCard = true;
+    dealSecondCard(r, h);
   } else throw new Error('bad action ' + action);
   nextHand(r);
 }

@@ -118,7 +118,7 @@ export function renderRLGrid(el, kind, policy, strategy) {
   const rows = kind === 'hard' ? Array.from({ length: 16 }, (_, i) => 20 - i) : Array.from({ length: 9 }, (_, i) => 20 - i);
   el.style.gridTemplateColumns = `2.4rem repeat(10, minmax(0, 1fr))`;
   let html = '<div class="h"></div>' + UPS.map((u) => `<div class="h">${upLabel(u)}</div>`).join('');
-  let wrong = 0, total = 0;
+  let wrong = 0, close = 0, total = 0;
   for (const key of rows) {
     html += `<div class="h">${kind === 'hard' ? key : key === 12 ? 'A,A' : 'A,' + (key - 11)}</div>`;
     for (const up of UPS) {
@@ -129,10 +129,10 @@ export function renderRLGrid(el, kind, policy, strategy) {
       const gap = ranked[0][1] - ranked[1][1];
       total++;
       let cls = 'ok';
-      if (got !== want) { cls = gap < 0.04 ? 'near' : 'no'; wrong += cls === 'no' ? 1 : 0; }
+      if (got !== want) { cls = gap < 0.04 ? 'near' : 'no'; if (cls === 'no') wrong++; else close++; }
       html += `<div class="${cls}" title="learned ${got}, chart ${want}, gap ${(gap * 100).toFixed(1)} cents">${got}</div>`;
     }
   }
   el.innerHTML = html;
-  return { wrong, total };
+  return { wrong, close, total };
 }

@@ -36,18 +36,19 @@
 
 <section id="rules" class="band">
   <h2>The rules I'm dealing</h2>
-  <p>Casinos pick the rules, and the rules are most of the story. Change one and watch the house edge move. The <b>house edge</b> is the share of each bet the casino keeps on average, in the long run. The figure is measured by playing a few million hands of perfect basic strategy against these exact rules, so it wobbles a little in the second decimal place. The "+/-" is two <b>standard errors</b>: a range that would catch the true figure about 19 times in 20.</p>
+  <p>Casinos pick the rules, and the rules are most of the story. Change one and watch the house edge move. The <b>house edge</b> is the share of each bet the casino keeps on average, in the long run. The figure comes from playing 3 million hands of <b>basic strategy</b> (the best play for your hand against the dealer's card, with no counting) under these exact rules. The strategy is worked out for an infinite deck. The random seed is fixed, so you get the same number every visit, but it is only good to about 0.13 percentage points either way. That "+/-" is two <b>standard errors</b>: a range that would catch the true figure about 19 times in 20.</p>
+  <p class="small"><b>Late surrender</b> means giving up your first two cards for half your bet back, after the dealer has checked for blackjack. The <b>cut card</b> marks where the dealer stops and reshuffles. How much of the shoe gets dealt before it is the <b>penetration</b>.</p>
   <form id="rulesForm" class="rules" onsubmit="return false">
     <label>Decks <select id="r-decks"><option>1</option><option>2</option><option>4</option><option selected>6</option><option>8</option></select></label>
     <label>Dealer on soft 17 <select id="r-h17"><option value="0" selected>Stands (S17)</option><option value="1">Hits (H17)</option></select></label>
     <label>Blackjack pays <select id="r-bj"><option value="1.5" selected>3 to 2</option><option value="1.2">6 to 5</option></select></label>
     <label class="check"><input type="checkbox" id="r-das" checked> Double after split</label>
     <label class="check"><input type="checkbox" id="r-sur"> Late surrender</label>
-    <label>Cut card at <output id="r-pen-out">75%</output><input type="range" id="r-pen" min="50" max="90" step="5" value="75"></label>
+    <label>Cut card (penetration) <output id="r-pen-out">75%</output><input type="range" id="r-pen" min="50" max="90" step="5" value="75"></label>
   </form>
   <div class="edge-readout" aria-live="polite">
     <div><span class="big" id="edgeNum">...</span><span class="small" id="edgeSE"></span></div>
-    <div class="caption">House edge against perfect basic strategy, no counting.</div>
+    <div class="caption">House edge against infinite-deck basic strategy, no counting.</div>
     <div class="meter"><span id="edgeBar"></span></div>
   </div>
 </section>
@@ -130,7 +131,7 @@
 
 <section id="chart" class="band">
   <h2>The chart, derived</h2>
-  <p>"Basic strategy" is the best play for every hand against every dealer card. I did not type it in. For each dealer upcard I computed the exact probability of every dealer finish (17 to 21, or bust), then the expected value of standing, hitting, doubling, splitting and surrendering, with each later decision also played best. The biggest number wins. It assumes cards are drawn independently (an infinite deck), which is why a couple of borderline cells differ from the printed 6-deck charts. Click a cell for the numbers.</p>
+  <p>"Basic strategy" is the best play for every hand against every dealer card. I did not type it in. For each dealer upcard I computed the exact probability of every dealer finish (17 to 21, or bust), then the expected value of standing, hitting, doubling, splitting and surrendering, with each later decision also played best. The biggest number wins. It assumes cards are drawn independently (an infinite deck), which is why a couple of borderline cells differ from the printed 6-deck charts. On all 240 hard and soft cells its values match Wizard of Odds' infinite-deck table to the four decimals printed there. Click a cell for the numbers.</p>
   <div class="chart-tabs" role="tablist"><button role="tab" aria-selected="true" data-kind="hard">Hard totals</button><button role="tab" aria-selected="false" data-kind="soft">Soft totals</button><button role="tab" aria-selected="false" data-kind="pair">Pairs</button></div>
   <div class="strategy-card"><div id="heat" class="heat" aria-label="Basic strategy chart"></div></div>
   <div class="legend" id="heatLegend"></div>
@@ -140,10 +141,10 @@
 
 <section id="ev" class="band">
   <h2>What a true count is worth</h2>
-  <p>Deal the same perfect basic-strategy hand thousands of times and sort the results by the true count at the moment before the deal. Each bar is the average result per dollar bet. The bars should climb about half a percent per true count and cross zero near +1.</p>
+  <p>Deal millions of basic-strategy hands and sort the results by the true count at the moment before the deal. Each bar is the average result per dollar bet. The bars should climb about half a percent per true count and cross zero near +1.</p>
   <div class="runbar"><label>Hands <select id="ev-hands"><option value="1000000">1 million</option><option value="4000000" selected>4 million</option><option value="12000000">12 million</option></select></label><button type="button" id="ev-run" class="primary">Deal them</button><span class="progress" id="ev-prog"></span></div>
   <figure><svg class="chart" id="evChart" viewBox="0 0 720 340" role="img" aria-label="Expected value per hand by true count"></svg><figcaption id="evCaption">Press the button. A million hands takes about half a second.</figcaption></figure>
-  <p class="small">The true count is rounded to the nearest whole number. Counts beyond -6 or +8 are too rare to plot. This is basic strategy only, with no index plays, so it understates what a real counter gets.</p>
+  <p class="small">The true count is rounded to the nearest whole number. Counts beyond -6 or +8 are too rare to plot. This is basic strategy only, with no <b>index plays</b> (departures from the chart when the count is high or low), so it understates what a real counter gets.</p>
 </section>
 
 <section id="bankroll" class="band">
@@ -163,7 +164,7 @@
 
 <section id="rl" class="band">
   <h2>Can a machine find the chart?</h2>
-  <p>I gave a learner nothing but the rules: deal a hand, choose hit, stand or double, see the result, average it. No chart, no probabilities. Below is its policy compared with the chart I derived. Green means they agree, red is a clear disagreement, olive is a near-tie where either play is almost as good. Press the button and watch the red drain away. The handful that stay red are near-ties it cannot resolve without a lot more hands. Splits and surrender are not part of what it learns.</p>
+  <p>I gave a learner nothing but the rules: deal a hand, choose hit, stand or double, see the result, average it. No chart, no probabilities. Below is its policy compared with the chart I derived. It always tries its opening move at random, so every option keeps getting tested. Green means they agree. Red is a disagreement where the two best plays are 4 cents per dollar or more apart. Olive is a disagreement where they are closer than that: often close to a coin flip, though 3 cents is still real money. Press the button and watch the red drain away. Splits and surrender are not part of what it learns.</p>
   <div class="runbar"><label>Hands to learn from <select id="rl-eps"><option value="3000000">3 million</option><option value="12000000" selected>12 million</option><option value="30000000">30 million</option></select></label><button type="button" id="rl-run" class="primary">Start learning</button><span class="progress" id="rl-prog"></span></div>
   <div class="rl-grid"><div><h3>Hard totals</h3><div class="rl-heat" id="rl-hard"></div></div><div><h3>Soft totals</h3><div class="rl-heat" id="rl-soft"></div></div></div>
   <div class="rl-status" id="rl-status" role="status" aria-live="polite">Not started.</div>

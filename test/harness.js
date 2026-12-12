@@ -9,8 +9,9 @@ export const REF = {
   h17das: { ev: -0.00628, variance: 1.346 },     // 6 decks, H17, DAS
 };
 
-// The source does not say whether the dealer peeks or how often you may resplit, so allow a small fixed slack
-// for those assumptions on top of the statistical band.
+// The source does not state the resplit limit or where the cut card sits, so allow a small fixed slack for those
+// on top of the statistical band. The slack is NOT there for the dealer peek: a no-peek game moves the edge far more
+// than the slack can absorb (about 0.2 points with this strategy), and it is a negative control (nopeek.test.js).
 export const SLACK = 0.0002;
 export const HANDS = 40_000_000;
 

@@ -6,6 +6,7 @@ export const DEFAULT_RULES = {
   surrender: false,    // late surrender, after the dealer peeks
   resplitAces: false,
   maxHands: 4,
+  peek: true,          // dealer checks for blackjack before you act; false = no-peek game (a test control)
   penetration: 0.75,   // fraction of the shoe dealt before the cut card
 };
 

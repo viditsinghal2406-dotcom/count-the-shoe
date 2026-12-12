@@ -12,7 +12,7 @@ Static site, vanilla JS (ES modules), no framework, no build step. SVG for cards
 - `stats.js`: ratio-estimator SE over shoes, weighted slope of EV on true count, risk-of-ruin formula, percentile fans.
 
 ## How basic strategy is derived
-Infinite-deck recursion, exact. For each dealer upcard: the dealer's final-total distribution (17..21, bust) conditional on no blackjack when the peek happened. Then, for every hard total, soft total and pair, the EV of stand, hit (playing optimally afterwards), double, surrender and split (each split hand played optimally, DAS respected, no further resplits in the EV, split aces one card). Best EV wins; the gap to second best is kept, because that is the heatmap's shading and the RL stretch's target. Finite decks change a handful of marginal cells; the house-edge test runs the derived table against a real 6- or 8-deck shoe, so any damage from that shows up.
+Infinite-deck recursion, exact. For each dealer upcard: the dealer's final-total distribution (17..21, bust) conditional on no blackjack when the peek happened. Then, for every hard total, soft total and pair, the EV of stand, hit (playing optimally afterwards), double, surrender and split (each split hand played optimally, DAS respected, no further resplits in the EV, split aces one card). Best EV wins; the gap to second best is kept, because that is the heatmap's shading and the RL stretch's target. Checked against Wizard of Odds Appendix 5 (infinite deck) on all hard and soft cells. Finite decks change a few marginal cells; the house-edge test runs the derived table against a real 6-deck shoe.
 
 ## Reference figures
 (Also checked: Wizard of Odds 4-8 deck S17 chart, text version, for soft doubles.)
@@ -20,11 +20,11 @@ Infinite-deck recursion, exact. For each dealer upcard: the dealer's final-total
    - 6 decks, S17, no DAS, no surrender, no resplit aces: EV -0.00573 (edge 0.573%), variance 1.295. Primary case.
    - 6 decks, H17, same otherwise: -0.00787 (0.787%), variance 1.308. Checks the H17 toggle.
    - 6 decks, H17, DAS: -0.00628 (0.628%), variance 1.346. Checks the DAS toggle.
-   The page does not say whether the dealer peeks or how many times you can resplit. I assume peek, resplit to 4 hands, double on any two cards. If that is wrong it is a source of systematic error, so the test allows a fixed slack of 0.02 percentage points on top of 4 standard errors, stated in the test and fixed before the acceptance runs.
+   The page does not say whether the dealer peeks or how many times you can resplit. I assume peek, resplit to 4 hands, double on any two cards. The fixed slack of 0.02 percentage points (on top of 4 standard errors) covers the resplit and cut-card details only. It does not cover the peek, which is tested by a no-peek negative control.
 2. Hi-Lo slope: BlackjackInfo Blackjack School lesson 8: "the player's advantage increases by about .5%" per true count. Rule of thumb, no index plays. I test for a slope inside 0.35%..0.65% per true count, flat bet, and that sign-flipped and random tags land outside it.
 
 ## Tests that must be able to fail
-- House edge: |measured - reference| < 4 SE + slack and 4 SE + slack < 0.1%, SE from shoe-level clusters (hands in a shoe are correlated). Pinned seeds. Controls through the same harness: 6:5 payout, H17 engine against the S17 reference, mimic-the-dealer strategy, bug that loses doubled and split bets to dealer blackjack.
+- House edge: |measured - reference| < 4 SE + slack and 4 SE + slack < 0.1%, SE from shoe-level clusters (hands in a shoe are correlated). Pinned seeds. Controls through the same harness: 6:5 payout, H17 engine against the S17 reference, mimic-the-dealer strategy, a no-peek dealer that takes doubled and split bets.
 - Per-hand variance vs the published 1.295.
 - Slope with controls (flipped and random tags).
 - Unit tests: exact hand-by-hand rounds with stacked shoes (blackjack pays, peek, surrender, split aces, DAS, 4-hand cap, dealer H17), strategy spot checks against well-known cells, true count arithmetic, risk-of-ruin formula against the exact +1/-1 gambler's ruin.

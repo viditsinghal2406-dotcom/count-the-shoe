@@ -19,7 +19,7 @@ export function makeLearner({ h17, seed }) {
   const size = 2 * 2 * 22 * 11 * 3;
   const Q = new Float64Array(size);
   const N = new Float64Array(size);
-  let episodes = 0;
+  let episodes = 0, burned = false;
 
   function episode(epsilon) {
     // deal; peek means dealer blackjack and player blackjack rounds carry no decision, so skip them
@@ -35,8 +35,10 @@ export function makeLearner({ h17, seed }) {
       const eff = soft ? total + 10 : total;
       const base = idx(first, soft, soft ? eff : total, up);
       const nActions = first ? 3 : 2;
+      // The first action is always drawn at random (exploring start), so every action of every opening
+      // hand keeps getting samples. Later actions are epsilon-greedy.
       let a;
-      if (rng.float() < epsilon) a = rng.int(nActions);
+      if (first || rng.float() < epsilon) a = rng.int(nActions);
       else {
         a = S;
         for (let k = 1; k < nActions; k++) if (Q[base + k] > Q[base + a]) a = k;
@@ -73,6 +75,9 @@ export function makeLearner({ h17, seed }) {
   return {
     train(n, startEps, endEps, totalPlanned) {
       for (let i = 0; i < n; i++) {
+        // Returns gathered while the later play was still bad are biased against "hit". After a quarter of the
+        // run, forget how many samples there were, so the next ones overwrite that early average.
+        if (!burned && episodes + i >= totalPlanned / 4) { N.fill(0); burned = true; }
         const t = Math.min(1, (episodes + i) / totalPlanned);
         episode(startEps + (endEps - startEps) * t);
       }

@@ -51,7 +51,7 @@ export function simulateHands({ rules, strategy, hands, seed, betFn = flatBet, t
     n++;
   }
   shoeNet.push(curNet); shoeBet.push(curBet);
-  return { hands: n, sumY, sumY2, sumNet, sumBet, bucketN, bucketY, bucketY2, shoeNet, shoeBet };
+  return { hands: n, sumY, sumY2, sumNet, sumBet, bucketN, bucketY, bucketY2, shoeNet, shoeBet, emergencies: shoe.emergencies };
 }
 
 // Sessions of `handsPerSession` hands starting from `bankroll` units, bet ramp by true count.
