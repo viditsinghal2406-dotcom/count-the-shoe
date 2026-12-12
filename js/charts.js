@@ -52,9 +52,19 @@ export function renderLegend(el, rules) {
   el.innerHTML = items.map(([, name, c]) => `<span><i style="background:${c}"></i>${name}</span>`).join('');
 }
 
+// Draw at the size actually on screen, so text stays readable on a phone and the chart fits a sideways one.
+function frameSize(svg, idealW, idealH) {
+  const box = svg.parentElement.clientWidth || idealW;
+  const W = Math.round(Math.max(300, Math.min(idealW, box)));
+  const wanted = W < idealW ? Math.max(300, W * 0.85) : idealH;
+  const H = Math.round(Math.min(wanted, Math.max(220, (innerHeight * 0.85 * W) / box)));
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  return [W, H];
+}
+
 // ---------- EV by true count ----------
 export function renderEV(svg, data) {
-  const W = 720, H = 340, m = { l: 58, r: 16, t: 14, b: 44 };
+  const [W, H] = frameSize(svg, 720, 340), m = { l: 58, r: 16, t: 14, b: 44 };
   const bars = data.buckets.filter((b) => b.n >= 2000 && b.tc >= -6 && b.tc <= 8);
   if (!bars.length) { svg.innerHTML = ''; return; }
   const lo = Math.min(0, ...bars.map((b) => b.ev - 2 * b.se)), hi = Math.max(0, ...bars.map((b) => b.ev + 2 * b.se));
@@ -90,7 +100,7 @@ function niceStep(raw) {
 
 // ---------- bankroll fan ----------
 export function renderFan(svg, d, bankroll, hands) {
-  const W = 720, H = 360, m = { l: 58, r: 16, t: 14, b: 44 };
+  const [W, H] = frameSize(svg, 720, 360), m = { l: 58, r: 16, t: 14, b: 44 };
   const [p5, p25, p50, p75, p95] = d.bands;
   const maxV = Math.max(bankroll * 1.3, ...p95);
   const xs = (i) => m.l + (i / (d.points - 1)) * (W - m.l - m.r);

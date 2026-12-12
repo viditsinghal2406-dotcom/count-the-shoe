@@ -100,12 +100,18 @@ document.querySelectorAll('.chart-tabs button').forEach((b) => b.addEventListene
   drawHeat();
 }));
 
+// Redraw from the last results when the window or phone orientation changes.
+const drawn = {};
+let resizeTimer;
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => Object.values(drawn).forEach((draw) => draw()), 150); });
+
 // ---- EV by true count ----
 $('ev-run').addEventListener('click', () => withButton('ev-run', 'ev-prog', async (progress) => {
   const hands = +$('ev-hands').value;
   const d = await job('ev', { type: 'edge', rules: state.rules, hands, seed: 777, progress: true }, (m) => { progress.textContent = Math.round(m.frac * 100) + '%'; });
   progress.textContent = '';
-  renderEV($('evChart'), d);
+  drawn.ev = () => renderEV($('evChart'), d);
+  drawn.ev();
   const { slope, se, intercept } = d.slope;
   $('evCaption').textContent = `${hands.toLocaleString()} hands. Slope ${pct(slope, 2)} per true count (+/- ${pct(se * 2, 2)}, two standard errors), crossing zero near true count ${(-intercept / slope >= 0 ? '+' : '') + (-intercept / slope).toFixed(1)}. Gold line: fitted. Dashed: the half-a-percent rule of thumb. Whiskers: two standard errors, the range that would catch the true average about 19 times in 20.`;
 }));
@@ -116,7 +122,8 @@ $('f-run').addEventListener('click', () => withButton('f-run', 'f-prog', async (
   const spread = +$('f-spread').value, bankroll = +$('f-bank').value, hands = +$('f-hands').value, n = +$('f-n').value;
   const d = await job('fan', { type: 'fan', rules: state.rules, spread, bankroll, handsPerSession: hands, sessions: n, seed: 4242 }, (m) => { progress.textContent = Math.round(m.frac * 100) + '%'; });
   progress.textContent = '';
-  renderFan($('fanChart'), d, bankroll, hands);
+  drawn.fan = () => renderFan($('fanChart'), d, bankroll, hands);
+  drawn.fan();
   const s = d.summary;
   $('fanCaption').textContent = `${n.toLocaleString()} players, ${hands.toLocaleString()} hands each, starting with ${bankroll} units, spread 1 to ${spread}.`;
   const rows = [
