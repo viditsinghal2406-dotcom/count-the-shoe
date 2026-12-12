@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Count the Shoe</title>
+<meta name="description" content="A blackjack table, a Hi-Lo count trainer and a basic-strategy chart derived from scratch, with every number simulated in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1 L17 10 L10 19 L3 10Z' fill='%23b3201f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="s-spade" viewBox="0 0 20 20"><path d="M10 1C10 1 2 8 2 12 2 15 4.5 16.5 6.5 16.5 8 16.5 9.2 15.8 9.5 14.8 9.4 17 8.5 18.3 7 19L13 19C11.5 18.3 10.6 17 10.5 14.8 10.8 15.8 12 16.5 13.5 16.5 15.5 16.5 18 15 18 12 18 8 10 1 10 1Z" fill="currentColor"/></symbol>
+    <symbol id="s-heart" viewBox="0 0 20 20"><path d="M10 18.5C2 12.5 1 8.5 1 6.2 1 3.4 3.3 1.5 5.6 1.5 7.6 1.5 9.2 2.7 10 4.5 10.8 2.7 12.4 1.5 14.4 1.5 16.7 1.5 19 3.4 19 6.2 19 8.5 18 12.5 10 18.5Z" fill="currentColor"/></symbol>
+    <symbol id="s-diamond" viewBox="0 0 20 20"><path d="M10 .8L17.3 10 10 19.2 2.7 10Z" fill="currentColor"/></symbol>
+    <symbol id="s-club" viewBox="0 0 20 20"><g fill="currentColor"><circle cx="10" cy="5.6" r="3.9"/><circle cx="5.1" cy="11.6" r="3.9"/><circle cx="14.9" cy="11.6" r="3.9"/><path d="M10 9.5 8 19.2 12 19.2Z"/></g></symbol>
+    <pattern id="backpat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#8b1f1f"/><path d="M0 0H8M0 4H8" stroke="#c9a44a" stroke-opacity=".55" stroke-width=".8"/><path d="M4 0V8" stroke="#2b0c0c" stroke-opacity=".5" stroke-width=".8"/></pattern>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#top">Count the Shoe</a>
+  <nav aria-label="Sections">
+    <a href="#rules">Rules</a><a href="#table">Table</a><a href="#trainer">Trainer</a><a href="#chart">Chart</a><a href="#ev">Count's worth</a><a href="#bankroll">Bankroll</a><a href="#rl">Machine</a><a href="#sources">Sources</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="intro">
+  <p class="kicker">A blackjack shoe, dissected</p>
+  <h1>Count the Shoe</h1>
+  <p class="lede">I wanted to know where card counting's edge actually comes from, so I built the shoe, the dealer and the strategy chart myself and then checked the dealer against a published house edge. Everything on this page is a live simulation in your browser. The table is playable, the chart is derived rather than copied, and when I say "about half a percent" I measured it.</p>
+  <p class="aside">Not gambling advice. There is no money here, only chips I made up.</p>
+</section>
+
+<section id="rules" class="band">
+  <h2>The rules I'm dealing</h2>
+  <p>Casinos pick the rules, and the rules are most of the story. Change one and watch the house edge move. The figure is measured by playing a few million hands of perfect basic strategy against these exact rules, so it wobbles a little in the second decimal place.</p>
+  <form id="rulesForm" class="rules" onsubmit="return false">
+    <label>Decks <select id="r-decks"><option>1</option><option>2</option><option>4</option><option selected>6</option><option>8</option></select></label>
+    <label>Dealer on soft 17 <select id="r-h17"><option value="0" selected>Stands (S17)</option><option value="1">Hits (H17)</option></select></label>
+    <label>Blackjack pays <select id="r-bj"><option value="1.5" selected>3 to 2</option><option value="1.2">6 to 5</option></select></label>
+    <label class="check"><input type="checkbox" id="r-das" checked> Double after split</label>
+    <label class="check"><input type="checkbox" id="r-sur"> Late surrender</label>
+    <label>Cut card at <output id="r-pen-out">75%</output><input type="range" id="r-pen" min="50" max="90" step="5" value="75"></label>
+  </form>
+  <div class="edge-readout" aria-live="polite">
+    <div><span class="big" id="edgeNum">...</span><span class="small" id="edgeSE"></span></div>
+    <div class="caption">House edge against perfect basic strategy, no counting.</div>
+    <div class="meter"><span id="edgeBar"></span></div>
+  </div>
+</section>
+
+<section id="table" class="band felt-wide">
+  <h2>Sit down</h2>
+  <p>Get closer to 21 than the dealer without going over. You see one dealer card. I'll quietly check each decision against the best play and tell you what a slip costs, in the units you'd actually feel: cents per dollar bet.</p>
+  <div class="table" id="tableUI">
+    <div class="rail">
+      <div class="seat-info"><span class="lab">Bankroll</span><span class="val" id="t-bank">$1,000</span></div>
+      <div class="seat-info"><span class="lab">Shoe</span><span class="val"><span id="t-left">312</span> cards</span></div>
+      <div class="seat-info countbox"><span class="lab">Running / true count</span><span class="val" id="t-count">hidden</span></div>
+    </div>
+    <div class="felt">
+      <div class="dealer-zone"><div class="zone-label">Dealer <span id="t-dtotal"></span></div><div class="hand" id="t-dealer"></div></div>
+      <div class="msg" id="t-msg" role="status" aria-live="polite">Pick a bet and deal.</div>
+      <div class="player-zone"><div class="hand-row" id="t-player"></div></div>
+    </div>
+    <div class="controls">
+      <div class="betting" id="t-betting">
+        <div class="chips" id="t-chiprow"></div>
+        <div class="bet-readout">Bet <b id="t-bet">$25</b> <button type="button" id="t-clear" class="ghost">Reset</button></div>
+        <button type="button" id="t-deal" class="primary">Deal</button>
+      </div>
+      <div class="actions" id="t-actions" hidden>
+        <button type="button" data-act="H">Hit</button>
+        <button type="button" data-act="S">Stand</button>
+        <button type="button" data-act="D">Double</button>
+        <button type="button" data-act="P">Split</button>
+        <button type="button" data-act="R">Surrender</button>
+      </div>
+      <div class="tools">
+        <label class="check"><input type="checkbox" id="t-showcount"> Show the count</label>
+        <label class="check"><input type="checkbox" id="t-hints"> Show hints before I act</label>
+      </div>
+    </div>
+    <div class="ledger" aria-live="polite">
+      <div><span class="lab">Hands</span> <b id="t-hands">0</b></div>
+      <div><span class="lab">Decisions matching basic strategy</span> <b id="t-acc">n/a</b></div>
+      <div><span class="lab">Cost of my mistakes</span> <b id="t-cost">0.0</b> bets</div>
+      <ol id="t-log" class="log"></ol>
+    </div>
+  </div>
+  <p class="foot">No insurance is offered because basic strategy never takes it. The dealer peeks for blackjack on an ace or ten, so you never double into one.</p>
+</section>
+
+<section id="trainer" class="band">
+  <h2>Count the shoe</h2>
+  <p>Hi-Lo is a running tally. Cards 2 to 6 count <b>+1</b>, 7 to 9 count <b>0</b>, tens and aces count <b>-1</b>. Low cards leaving the shoe means what is left is richer in tens and aces, which helps you. The <b>true count</b> is the running count divided by the decks still in the shoe, because +6 with one deck left is a different animal from +6 with five.</p>
+  <div class="trainer-grid">
+    <div class="trainer" id="trainerUI">
+      <div class="mode-tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-mode="run">Running count</button>
+        <button role="tab" aria-selected="false" data-mode="true">True count</button>
+      </div>
+      <div id="tr-run">
+        <div class="tr-opts">
+          <label>Cards <select id="tr-n"><option>10</option><option selected>20</option><option>52</option><option>104</option></select></label>
+          <label>Seconds per card <output id="tr-sp-out">1.0</output><input type="range" id="tr-sp" min="0.2" max="2" step="0.1" value="1"></label>
+          <label>Show <select id="tr-per"><option value="1">one card</option><option value="2">two cards</option></select></label>
+        </div>
+        <div class="tr-stage" id="tr-stage"><span class="hint">Press Start. Count in your head.</span></div>
+        <div class="tr-answer"><label>Running count? <input type="number" id="tr-guess" inputmode="numeric" step="1" disabled></label><button type="button" id="tr-go" class="primary">Start</button><button type="button" id="tr-check" disabled>Check</button></div>
+      </div>
+      <div id="tr-true" hidden>
+        <p class="tr-q" id="tr-tq"></p>
+        <div class="tr-answer"><label>True count (nearest whole number) <input type="number" id="tr-tguess" inputmode="numeric" step="1"></label><button type="button" id="tr-tcheck" class="primary">Check</button><button type="button" id="tr-tnext">New question</button></div>
+      </div>
+      <div class="tr-result" id="tr-result" role="status" aria-live="polite"></div>
+    </div>
+    <div class="trainer-side">
+      <h3>Scoreboard</h3>
+      <table class="mini" id="tr-score"><thead><tr><th>Drill</th><th>Right</th><th>Tried</th></tr></thead><tbody><tr><td>Running</td><td id="tr-rr">0</td><td id="tr-rt">0</td></tr><tr><td>True</td><td id="tr-tr">0</td><td id="tr-tt">0</td></tr></tbody></table>
+      <h3>Tag values</h3>
+      <div class="tags"><span class="plus">2 3 4 5 6 &nbsp;+1</span><span class="zero">7 8 9 &nbsp;0</span><span class="minus">10 J Q K A &nbsp;-1</span></div>
+      <p class="small">A whole 52-card deck always sums to zero. If you get a deck wrong, you didn't need me to tell you.</p>
+    </div>
+  </div>
+</section>
+
+<section id="chart" class="band">
+  <h2>The chart, derived</h2>
+  <p>"Basic strategy" is the best play for every hand against every dealer card. I did not type it in. For each dealer upcard I computed the exact probability of every dealer finish (17 to 21, or bust), then the expected value of standing, hitting, doubling, splitting and surrendering, with each later decision also played best. The biggest number wins. It assumes cards are drawn independently (an infinite deck), which is why a couple of borderline cells differ from the printed 6-deck charts. Click a cell for the numbers.</p>
+  <div class="chart-tabs" role="tablist"><button role="tab" aria-selected="true" data-kind="hard">Hard totals</button><button role="tab" aria-selected="false" data-kind="soft">Soft totals</button><button role="tab" aria-selected="false" data-kind="pair">Pairs</button></div>
+  <div class="strategy-card"><div id="heat" class="heat" aria-label="Basic strategy chart"></div></div>
+  <div class="legend" id="heatLegend"></div>
+  <div class="cell-detail" id="heatDetail" role="status" aria-live="polite">Pick a cell.</div>
+  <p class="small">Soft means the hand holds an ace counted as 11. Faded cells are close calls: the best play beats the runner-up by less than two cents per dollar.</p>
+</section>
+
+<section id="ev" class="band">
+  <h2>What a true count is worth</h2>
+  <p>Deal the same perfect basic-strategy hand thousands of times and sort the results by the true count at the moment before the deal. Each bar is the average result per dollar bet. The bars should climb about half a percent per true count and cross zero near +1.</p>
+  <div class="runbar"><label>Hands <select id="ev-hands"><option value="1000000">1 million</option><option value="4000000" selected>4 million</option><option value="12000000">12 million</option></select></label><button type="button" id="ev-run" class="primary">Deal them</button><span class="progress" id="ev-prog"></span></div>
+  <figure><svg class="chart" id="evChart" viewBox="0 0 720 340" role="img" aria-label="Expected value per hand by true count"></svg><figcaption id="evCaption">Press the button. A million hands takes about half a second.</figcaption></figure>
+  <p class="small">The true count is rounded to the nearest whole number. Counts beyond -6 or +8 are too rare to plot. This is basic strategy only, with no index plays, so it understates what a real counter gets.</p>
+</section>
+
+<section id="bankroll" class="band">
+  <h2>Spread, bankroll, ruin</h2>
+  <p>A positive count tells you when to bet more. A <b>spread</b> of 1 to 8 means betting one unit when the count is poor and up to eight when it is rich: one unit at a true count of 1 or below, then one more unit per true count, capped at the top. Each line below is one player's bankroll over time. <b>Risk of ruin</b> is the chance of going broke before the money grows.</p>
+  <form class="rules" id="fanForm" onsubmit="return false">
+    <label>Bet spread 1 to <output id="f-spread-out">8</output><input type="range" id="f-spread" min="1" max="16" value="8"></label>
+    <label>Bankroll (units) <output id="f-bank-out">100</output><input type="range" id="f-bank" min="20" max="500" step="10" value="100"></label>
+    <label>Hands per player <select id="f-hands"><option>500</option><option selected>2000</option><option>10000</option></select></label>
+    <label>Players <select id="f-n"><option>500</option><option selected>1000</option><option>3000</option></select></label>
+    <button type="button" id="f-run" class="primary">Simulate</button><span class="progress" id="f-prog"></span>
+  </form>
+  <figure><svg class="chart" id="fanChart" viewBox="0 0 720 360" role="img" aria-label="Bankroll fan chart"></svg><figcaption id="fanCaption">One unit is your smallest bet.</figcaption></figure>
+  <table class="mini wide" id="fanStats" hidden><tbody></tbody></table>
+  <p class="small">Dark band: the middle half of players. Light band: the middle nine in ten. Line: the median. Thin lines: individual players. The formula I compare against is exp(-2 x edge x bankroll / variance), which assumes a smooth random walk, so a gap between it and the simulation is expected.</p>
+</section>
+
+<section id="rl" class="band">
+  <h2>Can a machine find the chart?</h2>
+  <p>I gave a learner nothing but the rules: deal a hand, choose hit, stand or double, see the result, average it. No chart, no probabilities. Below is its policy compared with the chart I derived. Green means they agree, red is a clear disagreement, olive is a near-tie where either play is almost as good. Press the button and watch the red drain away. The handful that stay red are near-ties it cannot resolve without a lot more hands. Splits and surrender are not part of what it learns.</p>
+  <div class="runbar"><label>Hands to learn from <select id="rl-eps"><option value="3000000">3 million</option><option value="12000000" selected>12 million</option><option value="30000000">30 million</option></select></label><button type="button" id="rl-run" class="primary">Start learning</button><span class="progress" id="rl-prog"></span></div>
+  <div class="rl-grid"><div><h3>Hard totals</h3><div class="rl-heat" id="rl-hard"></div></div><div><h3>Soft totals</h3><div class="rl-heat" id="rl-soft"></div></div></div>
+  <div class="rl-status" id="rl-status" role="status" aria-live="polite">Not started.</div>
+</section>
+
+<section id="sources" class="band">
+  <h2>Where the numbers come from</h2>
+  <p>The dealer is checked against Michael Shackleford's simulation tables, not against my own opinion of myself. The live numbers, and what the tests assert, are in the repository.</p>
+  <ul class="sources">
+    <li>House edge: Wizard of Odds, <a href="https://wizardofodds.com/games/blackjack/appendix/4/">Blackjack Appendix 4</a>, summary table. Six decks, basic strategy, cut card. Stand on soft 17 with no double after split: 0.573%.</li>
+    <li>Half a percent per true count: <a href="https://www.blackjackinfo.com/blackjack-school/lesson-08-money-management-part-2/">BlackjackInfo Blackjack School, lesson 8</a>. A rule of thumb, not a law.</li>
+    <li>Code, tests and the full write-up: <a href="https://github.com/viditsinghal2406-dotcom/count-the-shoe">github.com/viditsinghal2406-dotcom/count-the-shoe</a>.</li>
+  </ul>
+</section>
+</main>
+<footer><p>Built by one person with a shoe, a spreadsheet's worth of patience and an unreasonable number of simulated hands.</p></footer>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -81,3 +81,26 @@ export function simulateSessions({ rules, strategy, betFn, bankroll, handsPerSes
   }
   return { paths, points, sessions, sampleEvery, ruined, handsPlayed, sumNet, sumNet2, sumBet };
 }
+
+// Combine results from independent runs (different seeds) of simulateHands.
+export function mergeHands(a, b) {
+  if (!a) return b;
+  const add = (x, y) => x.map((v, i) => v + y[i]);
+  return {
+    hands: a.hands + b.hands, sumY: a.sumY + b.sumY, sumY2: a.sumY2 + b.sumY2, sumNet: a.sumNet + b.sumNet, sumBet: a.sumBet + b.sumBet,
+    bucketN: add(a.bucketN, b.bucketN), bucketY: add(a.bucketY, b.bucketY), bucketY2: add(a.bucketY2, b.bucketY2),
+    shoeNet: a.shoeNet.concat(b.shoeNet), shoeBet: a.shoeBet.concat(b.shoeBet),
+  };
+}
+
+// Combine session runs that share the same settings.
+export function mergeSessions(a, b) {
+  if (!a) return b;
+  const paths = new Float32Array(a.paths.length + b.paths.length);
+  paths.set(a.paths);
+  paths.set(b.paths, a.paths.length);
+  return {
+    paths, points: a.points, sessions: a.sessions + b.sessions, sampleEvery: a.sampleEvery, ruined: a.ruined + b.ruined,
+    handsPlayed: a.handsPlayed + b.handsPlayed, sumNet: a.sumNet + b.sumNet, sumNet2: a.sumNet2 + b.sumNet2, sumBet: a.sumBet + b.sumBet,
+  };
+}
