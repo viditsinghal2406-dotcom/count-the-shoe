@@ -156,3 +156,10 @@ for (const id of ['evChart', 'fanChart']) $(id).classList.add('chart');
 const table = initTable(() => state);
 initTrainer();
 rulesChanged();
+
+// Nothing on the page should sit empty waiting for a click. The learner is the heavy one, so it waits until you get near it.
+$('ev-run').click();
+$('f-run').click();
+new IntersectionObserver((entries, observer) => {
+  if (entries.some((e) => e.isIntersecting)) { observer.disconnect(); $('rl-run').click(); }
+}, { rootMargin: '300px' }).observe($('rl'));

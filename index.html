@@ -144,7 +144,7 @@
   <h2>What a true count is worth</h2>
   <p>Deal millions of basic-strategy hands and sort the results by the true count at the moment before the deal. Each bar is the average result per dollar bet. The bars should climb about half a percent per true count and cross zero near +1.</p>
   <div class="runbar"><label>Hands <select id="ev-hands"><option value="1000000">1 million</option><option value="4000000" selected>4 million</option><option value="12000000">12 million</option></select></label><button type="button" id="ev-run" class="primary">Deal them</button><span class="progress" id="ev-prog"></span></div>
-  <figure><svg class="chart" id="evChart" viewBox="0 0 720 340" role="img" aria-label="Expected value per hand by true count"></svg><figcaption id="evCaption">Press the button. A million hands takes about half a second.</figcaption></figure>
+  <figure><svg class="chart" id="evChart" viewBox="0 0 720 340" role="img" aria-label="Expected value per hand by true count"></svg><figcaption id="evCaption">Dealing the hands now.</figcaption></figure>
   <p class="small">The true count is rounded to the nearest whole number. Counts beyond -6 or +8 are too rare to plot. This is basic strategy only, with no <b>index plays</b> (departures from the chart when the count is high or low), so it understates what a real counter gets.</p>
 </section>
 
@@ -165,7 +165,7 @@
 
 <section id="rl" class="band">
   <h2>Can a machine find the chart?</h2>
-  <p>I gave a learner nothing but the rules: deal a hand, choose hit, stand or double, see the result, average it. No chart, no probabilities. Below is its policy compared with the chart I derived. It always tries its opening move at random, so every option keeps getting tested. Green means they agree. Red is a disagreement where the two best plays are 4 cents per dollar or more apart. Olive is a disagreement where they are closer than that: often close to a coin flip, though 3 cents is still real money. Press the button and watch the red drain away. Splits and surrender are not part of what it learns.</p>
+  <p>I gave a learner nothing but the rules: deal a hand, choose hit, stand or double, see the result, average it. No chart, no probabilities. Below is its policy compared with the chart I derived. It always tries its opening move at random, so every option keeps getting tested. Green means they agree. Red is a disagreement where the two best plays are 4 cents per dollar or more apart. Olive is a disagreement where they are closer than that: often close to a coin flip, though 3 cents is still real money. It starts when you scroll here. Watch the red drain away. Splits and surrender are not part of what it learns.</p>
   <div class="runbar"><label>Hands to learn from <select id="rl-eps"><option value="3000000">3 million</option><option value="12000000" selected>12 million</option><option value="30000000">30 million</option></select></label><button type="button" id="rl-run" class="primary">Start learning</button><span class="progress" id="rl-prog"></span></div>
   <div class="rl-grid"><div><h3>Hard totals</h3><div class="rl-heat" id="rl-hard"></div></div><div><h3>Soft totals</h3><div class="rl-heat" id="rl-soft"></div></div></div>
   <div class="rl-status" id="rl-status" role="status" aria-live="polite">Not started.</div>
